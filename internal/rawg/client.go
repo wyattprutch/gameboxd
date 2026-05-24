@@ -1,0 +1,53 @@
+package rawg
+
+import (
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/url"
+)
+
+type Client struct {
+	apiKey     string
+	httpClient *http.Client
+}
+
+func NewClient(apiKey string) *Client {
+	return &Client{
+		apiKey:     apiKey,
+		httpClient: &http.Client{},
+	}
+}
+
+type GameResult struct {
+	ID              int     `json:"id"`
+	Name            string  `json:"name"`
+	Released        string  `json:"released"`
+	BackgroundImage string  `json:"background_image"`
+	Rating          float64 `json:"rating"`
+}
+
+func (c *Client) SearchGames(query string) ([]GameResult, error) {
+	// url.QueryEscape is used to ensure the query is properly encoded for the URL
+
+	endpoint := fmt.Sprintf(
+		"https://api.rawg.io/api/games?key=%s&search=%s",
+		c.apiKey,
+		url.QueryEscape(query),
+	)
+
+	resp, err := c.httpClient.Get(endpoint)
+	if err != nil {
+		return nil, fmt.Errorf("failed to fetch games: %w", err)
+	}
+	defer resp.Body.Close()
+
+	var results struct {
+		Results []GameResult `json:"results"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&results); err != nil {
+		return nil, fmt.Errorf("failed to decode game results: %w", err)
+	}
+
+	return results.Results, nil
+}

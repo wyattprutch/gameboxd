@@ -6,6 +6,7 @@ import "os"
 type Config struct {
 	Port        string
 	SteamAPIKey string
+	RAWGAPIKey  string
 	JWTSecret   string
 	DBHost      string
 	DBPort      string
@@ -20,6 +21,7 @@ func Load() *Config {
 	return &Config{
 		Port:        getEnv("PORT", "8080"),
 		SteamAPIKey: getEnv("STEAM_API_KEY", ""),
+		RAWGAPIKey:  getEnv("RAWG_API_KEY", ""),
 		JWTSecret:   getEnv("JWT_SECRET", "supersecretkey"),
 		DBHost:      getEnv("DB_HOST", "localhost"),
 		DBPort:      getEnv("DB_PORT", "5432"),

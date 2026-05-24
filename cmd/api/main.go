@@ -9,7 +9,7 @@ import (
 	"github.com/wyattprutch/gameboxd/internal/db"
 	"github.com/wyattprutch/gameboxd/internal/handlers"
 	"github.com/wyattprutch/gameboxd/internal/middleware"
-	"github.com/wyattprutch/gameboxd/internal/steam"
+	"github.com/wyattprutch/gameboxd/internal/rawg"
 )
 
 func main() {
@@ -32,8 +32,8 @@ func main() {
 	log.Println("Connected to database")
 
 	// create the Steam client and inject it into handlers
-	steamClient := steam.NewClient(cfg.SteamAPIKey)
-	gamesHandler := handlers.NewGamesHandler(steamClient)
+	rawgClient := rawg.NewClient(cfg.RAWGAPIKey)
+	gamesHandler := handlers.NewGamesHandler(rawgClient)
 	authHandler := handlers.NewAuthHandler(database, cfg.JWTSecret)
 
 	r := gin.Default()

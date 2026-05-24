@@ -4,17 +4,17 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	"github.com/wyattprutch/gameboxd/internal/steam"
+	"github.com/wyattprutch/gameboxd/internal/rawg"
 )
 
 // holds dependencies for game-related handlers
 type GamesHandler struct {
-	Steam *steam.Client
+	RAWG *rawg.Client
 }
 
 // creates a GamesHandler with its dependencies
-func NewGamesHandler(steamClient *steam.Client) *GamesHandler {
-	return &GamesHandler{Steam: steamClient}
+func NewGamesHandler(rawgClient *rawg.Client) *GamesHandler {
+	return &GamesHandler{RAWG: rawgClient}
 }
 
 // search handles GET /api/games/search?q=halo
@@ -25,9 +25,9 @@ func (h *GamesHandler) Search(c *gin.Context) {
 		return
 	}
 
-	games, err := h.Steam.SearchGames(query)
+	games, err := h.RAWG.SearchGames(query)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to search Steam"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to search RAWG"})
 		return
 	}
 
