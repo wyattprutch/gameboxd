@@ -19,12 +19,43 @@ func NewClient(apiKey string) *Client {
 	}
 }
 
+type NamedEntity struct {
+	ID   int    `json:"id"`
+	Name string `json:"name"`
+}
+
 type GameResult struct {
 	ID              int     `json:"id"`
 	Name            string  `json:"name"`
 	Released        string  `json:"released"`
 	BackgroundImage string  `json:"background_image"`
 	Rating          float64 `json:"rating"`
+}
+
+type GameDetails struct {
+	ID              int           `json:"id"`
+	Name            string        `json:"name"`
+	Description     string        `json:"description_raw"`
+	Released        string        `json:"released"`
+	BackgroundImage string        `json:"background_image"`
+	Rating          float64       `json:"rating"`
+	Metacritic      int           `json:"metacritic"`
+	Genres          []NamedEntity `json:"genres"`
+	Developers      []NamedEntity `json:"developers"`
+	Publishers      []NamedEntity `json:"publishers"`
+	Platforms       []struct {
+		Platform struct {
+			ID   int    `json:"id"`
+			Name string `json:"name"`
+		} `json:"platform"`
+	} `json:"platforms"`
+	Ratings []struct {
+		ID      int     `json:"id"`
+		Title   string  `json:"title"`
+		Count   int     `json:"count"`
+		Percent float64 `json:"percent"`
+	} `json:"ratings"`
+	Website string `json:"website"`
 }
 
 func (c *Client) SearchGames(query string) ([]GameResult, error) {
@@ -50,4 +81,25 @@ func (c *Client) SearchGames(query string) ([]GameResult, error) {
 	}
 
 	return results.Results, nil
+}
+
+func (c *Client) GetGame(gameID int) (*GameDetails, error) {
+	endpoint := fmt.Sprintf(
+		"https://api.rawg.io/api/games/%d?key=%s",
+		gameID,
+		c.apiKey,
+	)
+
+	resp, err := c.httpClient.Get(endpoint)
+	if err != nil {
+		return nil, fmt.Errorf("failed to fetch game details: %w", err)
+	}
+	defer resp.Body.Close()
+
+	var details GameDetails
+	if err := json.NewDecoder(resp.Body).Decode(&details); err != nil {
+		return nil, fmt.Errorf("failed to decode game details: %w", err)
+	}
+
+	return &details, nil
 }

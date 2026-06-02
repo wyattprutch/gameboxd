@@ -58,6 +58,7 @@ func main() {
 		api.POST("/auth/register", authHandler.Register)
 		api.POST("/auth/login", authHandler.Login)
 		api.GET("/games/search", gamesHandler.Search)
+		api.GET("/games/:id", gamesHandler.GetGame)
 
 		// protected routes
 		protected := api.Group("/")
