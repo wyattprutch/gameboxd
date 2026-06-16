@@ -23,6 +23,7 @@ services:
       DB_NAME: gameboxd
       DB_USER: gameboxd
       DB_PASSWORD: password
+      RAWG_API_KEY: ${RAWG_API_KEY}
     depends_on:
       postgres:
         condition: service_healthy

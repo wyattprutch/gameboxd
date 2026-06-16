@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"time"
 )
 
 type Client struct {
@@ -102,4 +103,88 @@ func (c *Client) GetGame(gameID int) (*GameDetails, error) {
 	}
 
 	return &details, nil
+}
+
+func (c *Client) GetBannerGame() (*GameResult, error) {
+	now := time.Now()
+	weekAgo := now.AddDate(0, 0, -30)
+
+	dateRange := fmt.Sprintf("%s,%s", weekAgo.Format("2006-01-02"), now.Format("2006-01-02"))
+
+	endpoint := fmt.Sprintf(
+		"https://api.rawg.io/api/games?key=%s&ordering=-added&page_size=1&dates=%s",
+		c.apiKey,
+		dateRange,
+	)
+
+	resp, err := c.httpClient.Get(endpoint)
+	if err != nil {
+		return nil, fmt.Errorf("failed to fetch banner game: %w", err)
+	}
+	defer resp.Body.Close()
+
+	var results struct {
+		Results []GameResult `json:"results"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&results); err != nil {
+		return nil, fmt.Errorf("failed to decode banner game: %w", err)
+	}
+
+	if len(results.Results) == 0 {
+		return nil, fmt.Errorf("no banner game found")
+	}
+
+	return &results.Results[0], nil
+}
+
+func (c *Client) GetTopRated(count int) ([]GameResult, error) {
+	endpoint := fmt.Sprintf(
+		"https://api.rawg.io/api/games?key=%s&ordering=-rating&metacritic=80,100&page_size=%d",
+		c.apiKey,
+		count,
+	)
+
+	resp, err := c.httpClient.Get(endpoint)
+	if err != nil {
+		return nil, fmt.Errorf("failed to fetch top rated games: %w", err)
+	}
+	defer resp.Body.Close()
+
+	var results struct {
+		Results []GameResult `json:"results"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&results); err != nil {
+		return nil, fmt.Errorf("failed to decode top rated games: %w", err)
+	}
+
+	return results.Results, nil
+}
+
+func (c *Client) GetNewReleases(count int) ([]GameResult, error) {
+
+	now := time.Now()
+	oneYearAgo := now.AddDate(-1, 0, 0)
+	dateRange := fmt.Sprintf("%s,%s", oneYearAgo.Format("2006-01-02"), now.Format("2006-01-02"))
+
+	endpoint := fmt.Sprintf(
+		"https://api.rawg.io/api/games?key=%s&ordering=-released&page_size=%d&dates=%s",
+		c.apiKey,
+		count,
+		dateRange,
+	)
+
+	resp, err := c.httpClient.Get(endpoint)
+	if err != nil {
+		return nil, fmt.Errorf("failed to fetch new releases: %w", err)
+	}
+	defer resp.Body.Close()
+
+	var results struct {
+		Results []GameResult `json:"results"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&results); err != nil {
+		return nil, fmt.Errorf("failed to decode new releases: %w", err)
+	}
+
+	return results.Results, nil
 }

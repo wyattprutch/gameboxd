@@ -35,6 +35,7 @@ func main() {
 	rawgClient := rawg.NewClient(cfg.RAWGAPIKey)
 	gamesHandler := handlers.NewGamesHandler(rawgClient)
 	authHandler := handlers.NewAuthHandler(database, cfg.JWTSecret)
+	homepageHandler := handlers.NewHomepageHandler(rawgClient)
 
 	r := gin.Default()
 
@@ -59,6 +60,7 @@ func main() {
 		api.POST("/auth/login", authHandler.Login)
 		api.GET("/games/search", gamesHandler.Search)
 		api.GET("/games/:id", gamesHandler.GetGame)
+		api.GET("/homepage", homepageHandler.GetHomepage)
 
 		// protected routes
 		protected := api.Group("/")
