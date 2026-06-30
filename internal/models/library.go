@@ -11,6 +11,8 @@ type LibraryEntry struct {
 	Status    string    `json:"status"`
 	Rating    *int      `json:"rating"`
 	Review    *string   `json:"review"`
+	IsSpoiler bool      `json:"is_spoiler"`
+	Liked     bool      `json:"liked"`
 	CreatedAt time.Time `json:"created_at"`
 }
 
@@ -27,4 +29,8 @@ func (e *LibraryEntry) HasReview() bool {
 // IsFinished returns true if the user has completed the game
 func (e *LibraryEntry) IsFinished() bool {
 	return e.Status == "played"
+}
+
+func (e *LibraryEntry) HasSpoilers() bool {
+	return e.IsSpoiler
 }

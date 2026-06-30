@@ -39,3 +39,15 @@ func TestIsFinished(t *testing.T) {
 		t.Error("expected IsFinished to return false when status is playing")
 	}
 }
+
+func TestHasSpoilers(t *testing.T) {
+	entry := LibraryEntry{IsSpoiler: true}
+	if !entry.HasSpoilers() {
+		t.Error("expected HasSpoilers to return true when IsSpoiler is true")
+	}
+
+	entryNoSpoiler := LibraryEntry{IsSpoiler: false}
+	if entryNoSpoiler.HasSpoilers() {
+		t.Error("expected HasSpoilers to return false when IsSpoiler is false")
+	}
+}
