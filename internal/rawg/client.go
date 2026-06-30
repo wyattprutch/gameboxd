@@ -41,16 +41,16 @@ type GameDetails struct {
 	BackgroundImage string        `json:"background_image"`
 	Rating          float64       `json:"rating"`
 	Metacritic      int           `json:"metacritic"`
-	Genres          []NamedEntity `json:"genres"`
+	Genres          []NamedEntity `json:"genres"` // enums
 	Developers      []NamedEntity `json:"developers"`
-	Publishers      []NamedEntity `json:"publishers"`
+	Publishers      []NamedEntity `json:"publishers"` // structure
 	Platforms       []struct {
 		Platform struct {
 			ID   int    `json:"id"`
 			Name string `json:"name"`
 		} `json:"platform"`
 	} `json:"platforms"`
-	Ratings []struct {
+	Ratings []struct { // ratings are a property that exists on a game, perhaps an array of ratings. review would be the parent, and it would have ratings, written, likes, etc
 		ID      int     `json:"id"`
 		Title   string  `json:"title"`
 		Count   int     `json:"count"`
@@ -58,6 +58,11 @@ type GameDetails struct {
 	} `json:"ratings"`
 	Website string `json:"website"`
 }
+
+// event struct, when finishing a game, when playing a game, etc.
+
+// use interfaces for flexibity, add user tests, and implement error handling. after writing core methods, add tests for each method.
+// focus on funtional accuracy, JSON
 
 func (c *Client) SearchGames(query string) ([]GameResult, error) {
 	// url.QueryEscape is used to ensure the query is properly encoded for the URL

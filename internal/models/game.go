@@ -1,8 +1,11 @@
 package models
 
-// game is a game in the system
+import "time"
+
+// Game represents a row in the games table
 type Game struct {
-	AppID       int    `json:"appid"`
-	Name        string `json:"name"`
-	Description string `json:"description"`
+	ID        int       `json:"id"`
+	RAWGID    int       `json:"rawg_id"`
+	Name      string    `json:"name"`
+	CreatedAt time.Time `json:"created_at"`
 }
