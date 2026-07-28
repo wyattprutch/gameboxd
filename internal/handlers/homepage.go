@@ -5,8 +5,6 @@ import (
 
 	"github.com/wyattprutch/gameboxd/internal/rawg"
 
-	"log"
-
 	"github.com/gin-gonic/gin"
 )
 
@@ -24,7 +22,6 @@ func (h *HomepageHandler) GetHomepage(c *gin.Context) {
 	// fetch and display the banner game, top rated games, and new releases
 	bannerGame, err := h.client.GetBannerGame()
 	if err != nil {
-		log.Printf("Banner game error: %v", err)
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "failed to fetch banner game"})
 		return
 	}

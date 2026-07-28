@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-	"net/url"
 	"time"
 )
 
@@ -62,16 +61,18 @@ type GameDetails struct {
 // event struct, when finishing a game, when playing a game, etc.
 
 // use interfaces for flexibity, add user tests, and implement error handling. after writing core methods, add tests for each method.
+
 // focus on funtional accuracy, JSON
 
-func (c *Client) SearchGames(query string) ([]GameResult, error) {
-	// url.QueryEscape is used to ensure the query is properly encoded for the URL
+// structs all completed with initial methods + tests (by next week)
 
-	endpoint := fmt.Sprintf(
-		"https://api.rawg.io/api/games?key=%s&search=%s",
-		c.apiKey,
-		url.QueryEscape(query),
-	)
+func (c *Client) SearchGames(query string) ([]GameResult, error) {
+	params := &SearchParams{
+		Query:    query,
+		PageSize: 20,
+	}
+
+	endpoint := params.ToQueryString(c.apiKey)
 
 	resp, err := c.httpClient.Get(endpoint)
 	if err != nil {
@@ -79,14 +80,30 @@ func (c *Client) SearchGames(query string) ([]GameResult, error) {
 	}
 	defer resp.Body.Close()
 
-	var results struct {
-		Results []GameResult `json:"results"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&results); err != nil {
+	var result PaginatedResult
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
 		return nil, fmt.Errorf("failed to decode game results: %w", err)
 	}
 
-	return results.Results, nil
+	return result.Results, nil
+}
+
+// Search is the full-featured search with pagination support
+func (c *Client) Search(params *SearchParams) (*PaginatedResult, error) {
+	endpoint := params.ToQueryString(c.apiKey)
+
+	resp, err := c.httpClient.Get(endpoint)
+	if err != nil {
+		return nil, fmt.Errorf("search request failed: %w", err)
+	}
+	defer resp.Body.Close()
+
+	var result PaginatedResult
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return nil, fmt.Errorf("search decode failed: %w", err)
+	}
+
+	return &result, nil
 }
 
 func (c *Client) GetGame(gameID int) (*GameDetails, error) {
